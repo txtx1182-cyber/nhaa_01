@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #ffffff;
+    color: #1e293b;
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #164b8c;
+    outline-offset: 2px;
+  }
+}
+
+.nhaa-card {
+  @apply bg-white border border-slate-200 rounded-xl shadow-sm;
+}
+
+.nhaa-surface-card {
+  @apply bg-[#EFF6FF] border border-blue-200 rounded-xl;
+}
+
+.nhaa-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#164B8C] text-white font-medium text-sm hover:bg-[#0F386B] disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+}
+
+.nhaa-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#EFF6FF] text-[#164B8C] border border-blue-200 font-medium text-sm hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+}
+
+.nhaa-btn-outline {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white text-[#1E293B] border border-slate-300 font-medium text-sm hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+}

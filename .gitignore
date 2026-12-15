@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+!backend/.env.example
+backend/.env
+frontend/.env
+backend/storage/exports/*.enc
+backend/storage/audio/*.enc
+backend/storage/pgdata/
+!backend/storage/exports/.gitkeep
+!backend/storage/audio/.gitkeep
+*.log
+.DS_Store

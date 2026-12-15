@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nhaa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nhaa_user
+      POSTGRES_PASSWORD: nhaa_secure_password
+      POSTGRES_DB: nhaa_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - nhaa_pgdata:/var/lib/postgresql/data
+      - ./backend/src/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nhaa_user -d nhaa_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nhaa_pgdata:
