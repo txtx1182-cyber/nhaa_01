@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { api, getStoredVictimToken, setStoredVictimToken } from '../services/api.js';
 import { LANGUAGES } from '../utils/constants.js';
+import { SUPPORT_UI_COPY } from '../utils/supportTranslations.js';
 import { MicrophoneController } from '../utils/audioRecorder.js';
 import { StatusBadge } from '../components/StatusBadge.jsx';
 
@@ -200,6 +201,9 @@ export function VictimSupportPage() {
     }
   };
 
+  const activeLang = session?.languageCode || selectedLang;
+  const t = SUPPORT_UI_COPY[activeLang] || SUPPORT_UI_COPY['en-IN'];
+
   const handleSessionStatus = async (status, reason = undefined) => {
     if (!session) return;
     setError('');
@@ -210,13 +214,11 @@ export function VictimSupportPage() {
       if (status === 'escalated') {
         setEscalationAlert({
           level: 'urgent',
-          reason: 'You requested direct support from authorized human helpline personnel.',
+          reason: t.escalatedFallback,
         });
       }
       if (status === 'completed') {
-        setInfoBanner(
-          'Your session has been safely completed and saved for review by an authorized NHAA therapist.'
-        );
+        setInfoBanner(t.sessionCompletedMsg);
       }
     } catch (err) {
       setError(err.message);
@@ -278,10 +280,8 @@ export function VictimSupportPage() {
     return (
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-[#164B8C]">Victim Support Portal</h1>
-          <p className="text-sm text-slate-600">
-            Speak or type in your preferred language. You remain in full control and may skip, pause, or end at any time.
-          </p>
+          <h1 className="text-2xl font-bold text-[#164B8C]">{t.portalTitle}</h1>
+          <p className="text-sm text-slate-600">{t.portalSubtitle}</p>
         </div>
 
         {error && (
@@ -295,7 +295,7 @@ export function VictimSupportPage() {
           <div className="space-y-3">
             <label className="flex items-center gap-2 text-sm font-semibold text-[#1E293B]">
               <Languages className="w-4 h-4 text-[#164B8C]" />
-              <span>1. Choose Your Preferred Language</span>
+              <span>{t.chooseLangLabel}</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {LANGUAGES.map((lang) => {
@@ -325,23 +325,12 @@ export function VictimSupportPage() {
           <div className="nhaa-surface-card p-5 space-y-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-[#164B8C]">
               <ShieldCheck className="w-4 h-4" />
-              <span>2. Informed Consent & Confidentiality Notice</span>
+              <span>{t.consentTitle}</span>
             </div>
             <ul className="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-5">
-              <li>
-                This intake uses an automated assistant following therapist-approved questions.{' '}
-                <strong>It is not a human therapist</strong> and does not diagnose medical or mental health conditions.
-              </li>
-              <li>
-                Your voice/text is transcribed and translated on our secure server using{' '}
-                <strong>Sarvam AI</strong>. Your original language statement is preserved unmodified.
-              </li>
-              <li>
-                Authorized NHAA therapists review every record. Nothing is ever forwarded automatically to police or external agencies.
-              </li>
-              <li>
-                You can skip any question, pause recording, switch between voice and typing, or stop at any time.
-              </li>
+              {t.consentBullets.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
             </ul>
 
             <div className="space-y-3 pt-2 border-t border-blue-200">
@@ -353,8 +342,7 @@ export function VictimSupportPage() {
                   className="mt-1 h-4 w-4 rounded border-slate-300 text-[#164B8C]"
                 />
                 <span className="text-sm text-[#1E293B]">
-                  <strong>Required:</strong> I understand this process and consent to recording and
-                  processing my statements for helpline support and confidential incident documentation.
+                  <strong>{t.consentRequiredLabel}</strong> {t.consentRequiredText}
                 </span>
               </label>
 
@@ -366,16 +354,13 @@ export function VictimSupportPage() {
                   className="mt-1 h-4 w-4 rounded border-slate-300 text-[#164B8C]"
                 />
                 <span className="text-sm text-slate-700">
-                  <strong>Optional:</strong> I allow an authorized NHAA therapist to prepare my
-                  approved report for sharing with a support organization (only after manual confirmation).
+                  <strong>{t.consentOptionalLabel}</strong> {t.consentOptionalText}
                 </span>
               </label>
             </div>
           </div>
 
-          {guidance?.safetyNotice && (
-            <p className="text-xs text-slate-500">{guidance.safetyNotice}</p>
-          )}
+          <p className="text-xs text-slate-500">{t.safetyNotice || guidance?.safetyNotice}</p>
 
           <button
             type="submit"
@@ -383,7 +368,7 @@ export function VictimSupportPage() {
             className="w-full nhaa-btn-primary py-3 text-base"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-            <span>Begin Confidential Support Session</span>
+            <span>{t.startButton}</span>
           </button>
         </form>
       </div>
@@ -403,7 +388,7 @@ export function VictimSupportPage() {
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-lg sm:text-xl font-bold text-[#164B8C]">
-              Support Session {session.sessionCode}
+              {t.sessionTitlePrefix} {session.sessionCode}
             </h1>
             <StatusBadge status={session.status} />
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#164B8C] border border-blue-200 font-medium">
@@ -411,8 +396,8 @@ export function VictimSupportPage() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600">
-            Case Reference: <span className="font-mono font-semibold">{session.caseNumber}</span> •
-            Automated Guided Intake (Reviewed by Human Personnel)
+            {t.caseRefLabel}: <span className="font-mono font-semibold">{session.caseNumber}</span> •{' '}
+            {t.guidedIntakeLabel}
           </p>
         </div>
 
@@ -426,7 +411,7 @@ export function VictimSupportPage() {
                   className="nhaa-btn-secondary text-xs"
                 >
                   <Play className="w-3.5 h-3.5" />
-                  <span>Resume Session</span>
+                  <span>{t.resumeSession}</span>
                 </button>
               ) : (
                 <button
@@ -435,7 +420,7 @@ export function VictimSupportPage() {
                   className="nhaa-btn-outline text-xs"
                 >
                   <Pause className="w-3.5 h-3.5" />
-                  <span>Pause Session</span>
+                  <span>{t.pauseSession}</span>
                 </button>
               )}
 
@@ -447,7 +432,7 @@ export function VictimSupportPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-medium hover:bg-rose-100"
               >
                 <HandHelping className="w-3.5 h-3.5" />
-                <span>Request Human Help</span>
+                <span>{t.requestHumanHelp}</span>
               </button>
 
               <button
@@ -456,7 +441,7 @@ export function VictimSupportPage() {
                 className="nhaa-btn-primary text-xs"
               >
                 <Square className="w-3.5 h-3.5" />
-                <span>End & Save Session</span>
+                <span>{t.endSession}</span>
               </button>
             </>
           )}
@@ -468,14 +453,9 @@ export function VictimSupportPage() {
         <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-rose-700 mt-0.5 shrink-0" />
           <div className="text-sm text-rose-900 space-y-1">
-            <div className="font-semibold">
-              Session Escalated to Authorized Human Helpline Personnel
-            </div>
+            <div className="font-semibold">{t.escalatedTitle}</div>
             <p className="text-xs sm:text-sm">
-              {escalationAlert?.reason ||
-                'Your session has been flagged for priority human therapist attention.'}{' '}
-              If you are in immediate physical danger, please call{' '}
-              <strong>112</strong> (Emergency) or <strong>181</strong> (Helpline).
+              {escalationAlert?.reason || t.escalatedFallback} {t.emergencyNumbers}
             </p>
           </div>
         </div>
@@ -502,7 +482,8 @@ export function VictimSupportPage() {
             <div className="nhaa-surface-card p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[#164B8C]">
-                  Step {currentStep.order + 1} of {currentStep.totalSteps} • {currentStep.category}
+                  {t.stepLabel} {currentStep.order + 1} {t.ofLabel} {currentStep.totalSteps} •{' '}
+                  {currentStep.category}
                 </span>
                 <button
                   type="button"
@@ -511,7 +492,7 @@ export function VictimSupportPage() {
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-blue-200 text-xs font-medium text-[#164B8C] hover:bg-blue-50"
                 >
                   {ttsLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  <span>Listen (Bulbul v4)</span>
+                  <span>{t.listenButton}</span>
                 </button>
               </div>
 
@@ -521,7 +502,7 @@ export function VictimSupportPage() {
 
               {session.languageCode !== 'en-IN' && (
                 <p className="text-xs text-slate-600 border-t border-blue-200 pt-2">
-                  English reference: {currentStep.englishReference}
+                  {t.englishRefLabel}: {currentStep.englishReference}
                 </p>
               )}
 
@@ -534,7 +515,7 @@ export function VictimSupportPage() {
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-[#164B8C] hover:underline"
                   >
                     <SkipForward className="w-3.5 h-3.5" />
-                    <span>Skip this question (no pressure)</span>
+                    <span>{t.skipQuestion}</span>
                   </button>
                 </div>
               )}
@@ -544,15 +525,15 @@ export function VictimSupportPage() {
           {/* Microphone Recorder Card */}
           <div className="nhaa-card p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#1E293B]">Voice Recording (Saaras v4)</h2>
+              <h2 className="text-sm font-semibold text-[#1E293B]">{t.voiceCardTitle}</h2>
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                 {recordingState === 'idle'
-                  ? 'Ready'
+                  ? t.statusReady
                   : recordingState === 'recording'
-                  ? `Listening • ${formatTimer(recordingSeconds)}`
+                  ? `${t.statusListening} • ${formatTimer(recordingSeconds)}`
                   : recordingState === 'paused'
-                  ? `Paused • ${formatTimer(recordingSeconds)}`
-                  : 'Processing Speech...'}
+                  ? `${t.statusPaused} • ${formatTimer(recordingSeconds)}`
+                  : t.statusProcessing}
               </span>
             </div>
 
@@ -565,7 +546,7 @@ export function VictimSupportPage() {
                   className="nhaa-btn-primary flex-1"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Start Microphone</span>
+                  <span>{t.startMic}</span>
                 </button>
               )}
 
@@ -573,11 +554,11 @@ export function VictimSupportPage() {
                 <>
                   <button type="button" onClick={handlePauseMic} className="nhaa-btn-outline flex-1">
                     <Pause className="w-4 h-4" />
-                    <span>Pause</span>
+                    <span>{t.pauseMic}</span>
                   </button>
                   <button type="button" onClick={handleStopAndSendMic} className="nhaa-btn-primary flex-1">
                     <Square className="w-4 h-4" />
-                    <span>Stop & Transcribe</span>
+                    <span>{t.stopAndSend}</span>
                   </button>
                 </>
               )}
@@ -586,11 +567,11 @@ export function VictimSupportPage() {
                 <>
                   <button type="button" onClick={handleResumeMic} className="nhaa-btn-secondary flex-1">
                     <Play className="w-4 h-4" />
-                    <span>Resume</span>
+                    <span>{t.resumeMic}</span>
                   </button>
                   <button type="button" onClick={handleStopAndSendMic} className="nhaa-btn-primary flex-1">
                     <Square className="w-4 h-4" />
-                    <span>Stop & Transcribe</span>
+                    <span>{t.stopAndSend}</span>
                   </button>
                 </>
               )}
@@ -598,7 +579,7 @@ export function VictimSupportPage() {
               {recordingState === 'processing' && (
                 <div className="w-full py-2.5 px-4 rounded-lg bg-[#EFF6FF] text-[#164B8C] text-sm font-medium flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Transcribing & Translating via Sarvam AI...</span>
+                  <span>{t.processingSpeech}</span>
                 </div>
               )}
             </div>
@@ -610,21 +591,19 @@ export function VictimSupportPage() {
                 onChange={(e) => setTranslateToEnglish(e.target.checked)}
                 className="rounded border-slate-300"
               />
-              <span>Also generate English translation for therapist review (via Sarvam Translate)</span>
+              <span>{t.translateCheckbox}</span>
             </label>
           </div>
 
           {/* Alternative Text Input */}
           <form onSubmit={handleSendText} className="nhaa-card p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1E293B]">
-              Text Alternative (If You Prefer Typing)
-            </h2>
+            <h2 className="text-sm font-semibold text-[#1E293B]">{t.textCardTitle}</h2>
             <textarea
               rows={3}
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               disabled={isCompleted || isPaused || loading}
-              placeholder={`Type your message in ${session.languageCode}...`}
+              placeholder={t.textPlaceholder}
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:border-[#164B8C]"
             />
             <button
@@ -633,7 +612,7 @@ export function VictimSupportPage() {
               className="nhaa-btn-secondary w-full"
             >
               <Send className="w-4 h-4" />
-              <span>Send Written Statement</span>
+              <span>{t.sendTextButton}</span>
             </button>
           </form>
 
@@ -647,8 +626,7 @@ export function VictimSupportPage() {
                 className="mt-0.5 rounded border-slate-300"
               />
               <span>
-                <strong>External Sharing Consent:</strong> Allow therapist-approved report sharing
-                with authorized support organizations (never forwarded automatically).
+                <strong>{t.shareToggleTitle}</strong> {t.shareToggleText}
               </span>
             </label>
           </div>
@@ -658,14 +636,12 @@ export function VictimSupportPage() {
         <div className="lg:col-span-7 nhaa-card p-5 flex flex-col">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
-              <h2 className="text-base font-semibold text-[#164B8C]">
-                Session Record & Live Transcript
-              </h2>
-              <p className="text-xs text-slate-500">
-                Original statements are preserved verbatim alongside separated English translations.
-              </p>
+              <h2 className="text-base font-semibold text-[#164B8C]">{t.timelineTitle}</h2>
+              <p className="text-xs text-slate-500">{t.timelineSubtitle}</p>
             </div>
-            <span className="text-xs text-slate-500">{segments.length} entries</span>
+            <span className="text-xs text-slate-500">
+              {segments.length} {t.entriesLabel}
+            </span>
           </div>
 
           <div className="mt-4 space-y-4 max-h-[600px] overflow-y-auto pr-1">
@@ -686,10 +662,10 @@ export function VictimSupportPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="text-xs font-semibold text-[#164B8C]">
                       {isVictim
-                        ? `Your Statement (${seg.original_language}, ${seg.input_mode})`
+                        ? `${t.speakerVictim} (${seg.original_language}, ${seg.input_mode})`
                         : isTherapist
-                        ? 'Authorized Therapist'
-                        : 'Guided Intake Assistant'}
+                        ? t.speakerTherapist
+                        : t.speakerSystem}
                     </span>
                     <span className="text-[11px] text-slate-500">
                       {new Date(seg.spoken_at || seg.created_at).toLocaleTimeString()}
@@ -704,9 +680,7 @@ export function VictimSupportPage() {
                     seg.original_language !== 'en-IN' &&
                     seg.input_mode !== 'skipped' && (
                       <div className="mt-2.5 pt-2 border-t border-slate-200/80 text-xs text-slate-600">
-                        <span className="font-semibold text-slate-700">
-                          English Translation (Sarvam Translate):
-                        </span>{' '}
+                        <span className="font-semibold text-slate-700">{t.translationLabel}</span>{' '}
                         {seg.english_translation}
                       </div>
                     )}
@@ -714,7 +688,9 @@ export function VictimSupportPage() {
                   {seg.needs_verification && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>Marked for human verification: {seg.uncertainty_reason}</span>
+                      <span>
+                        {t.verificationWarning} {seg.uncertainty_reason}
+                      </span>
                     </div>
                   )}
                 </div>
